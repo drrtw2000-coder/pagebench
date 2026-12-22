@@ -1,0 +1,39 @@
+{
+  "name": "pagebench",
+  "version": "0.1.0",
+  "description": "Zero-dependency web perf, third-party script-bloat & AI-search (GEO) auditor with copy-ready fix patches. CLI + MCP server.",
+  "homepage": "https://pagebench-web.pagebench-web.workers.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/drrtw2000-coder/pagebench.git",
+    "directory": "packages/pagebench"
+  },
+  "type": "module",
+  "bin": {
+    "pagebench": "./bin/pagebench.mjs",
+    "pagebench-mcp": "./bin/pagebench-mcp.mjs"
+  },
+  "exports": {
+    ".": "./lib/analyzer.mjs",
+    "./geo": "./lib/geo.mjs",
+    "./vendors": "./lib/vendors.mjs",
+    "./report": "./lib/report.mjs",
+    "./run": "./lib/run.mjs",
+    "./license": "./lib/license.mjs",
+    "./ci": "./lib/ci.mjs",
+    "./batch": "./lib/batch.mjs",
+    "./diff": "./lib/diff.mjs",
+    "./certificate": "./lib/certificate.mjs",
+    "./index": "./lib/index.mjs",
+    "./agent-ready": "./lib/agent-ready.mjs",
+    "./edge-license": "./lib/edge-license.mjs"
+  },
+  "files": ["bin", "lib", "README.md", "LICENSE"],
+  "publishConfig": { "access": "public" },
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": { "node": ">=22" },
+  "keywords": ["web-audit", "geo", "generative-engine-optimization", "ai-search", "llmstxt", "json-ld", "third-party-scripts", "chrome-devtools-protocol", "mcp"],
+  "license": "MIT"
+}

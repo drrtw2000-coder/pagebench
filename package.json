@@ -1,0 +1,19 @@
+{
+  "name": "pagebench",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Zero-dependency web perf, third-party script-bloat & AI-search (GEO) auditor with copy-ready fix patches. CLI + MCP server.",
+  "bin": {
+    "pagebench": "./packages/pagebench/bin/pagebench.mjs",
+    "pagebench-mcp": "./packages/pagebench/bin/pagebench-mcp.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "homepage": "https://pagebench-web.pagebench-web.workers.dev",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/drrtw2000-coder/pagebench.git"
+  }
+}

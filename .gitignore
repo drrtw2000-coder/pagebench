@@ -1,0 +1,8 @@
+node_modules/
+*.tgz
+.wrangler/
+.tmp/
+pagebench-out/
+*.log
+.DS_Store
+Thumbs.db

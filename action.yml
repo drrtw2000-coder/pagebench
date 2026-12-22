@@ -1,0 +1,84 @@
+name: "PageBench Audit"
+description: "Zero-dependency web perf, third-party script-bloat and AI-search (GEO) CI gate with copy-ready patches."
+branding:
+  icon: "activity"
+  color: "blue"
+
+inputs:
+  url:
+    description: "Public page URL to audit (http/https)."
+    required: true
+  min-score:
+    description: "Fail when the overall score (0-100) is below this value. Set to empty to skip."
+    required: false
+    default: "75"
+  fail-on:
+    description: "Fail on findings at this severity or worse: high | medium | low | none."
+    required: false
+    default: "high"
+  raw:
+    description: "Use fast raw-HTML mode (no local Chrome CDP pass): true | false."
+    required: false
+    default: "false"
+  out-dir:
+    description: "Directory for report.json / report.md / report.html and screenshots."
+    required: false
+    default: "pagebench-report"
+  package-spec:
+    description: "npm package spec to run. Change this if publishing under a scope, e.g. @owner/pagebench@0.1.0."
+    required: false
+    default: "pagebench@0.1.0"
+  summary:
+    description: "Append report.md to the GitHub Actions job summary: true | false."
+    required: false
+    default: "true"
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "22"
+
+    - name: Run PageBench gate
+      shell: bash
+      env:
+        PB_URL: ${{ inputs.url }}
+        PB_MIN_SCORE: ${{ inputs.min-score }}
+        PB_FAIL_ON: ${{ inputs.fail-on }}
+        PB_RAW: ${{ inputs.raw }}
+        PB_OUT_DIR: ${{ inputs.out-dir }}
+        PB_PACKAGE_SPEC: ${{ inputs.package-spec }}
+      run: |
+        set -u
+        args=("$PB_URL" "--ci" "--out=$PB_OUT_DIR")
+        if [ -n "$PB_MIN_SCORE" ]; then args+=("--min-score=$PB_MIN_SCORE"); fi
+        if [ "$PB_RAW" = "true" ]; then args+=("--no-deep"); fi
+        case "$PB_FAIL_ON" in
+          high) args+=("--fail-on-high") ;;
+          medium) args+=("--fail-on-high" "--fail-on-medium") ;;
+          low) args+=("--fail-on-high" "--fail-on-medium" "--fail-on-low") ;;
+          none|"") ;;
+          *) echo "pagebench-action: fail-on must be high, medium, low or none (got '$PB_FAIL_ON')" >&2; exit 2 ;;
+        esac
+        # Prefer the CLI checked out alongside this action; fall back to npm (e.g. when the action repo is just wrapper files).
+        if [ -f "$GITHUB_ACTION_PATH/bin/pagebench.mjs" ]; then
+          cmd=(node "$GITHUB_ACTION_PATH/bin/pagebench.mjs")
+        elif [ -f "$GITHUB_ACTION_PATH/packages/pagebench/bin/pagebench.mjs" ]; then
+          cmd=(node "$GITHUB_ACTION_PATH/packages/pagebench/bin/pagebench.mjs")
+        else
+          cmd=(npx -y "$PB_PACKAGE_SPEC")
+        fi
+        # Do not let errexit abort before we can attach the report to the job summary.
+        set +e
+        "${cmd[@]}" "${args[@]}"
+        code=$?
+        set -e
+        if [ "${{ inputs.summary }}" = "true" ] && [ -f "$PB_OUT_DIR/report.md" ]; then
+          {
+            echo "## PageBench report"
+            echo ""
+            cat "$PB_OUT_DIR/report.md"
+          } >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit $code
